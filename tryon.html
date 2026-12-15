@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Try On — Kalkulator Matriks & Aljabar</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="tryon">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">Σ</span>
+        <div>
+          <h1>pembelajaran matriks</h1>
+          <p>Halaman Try On • Kalkulator</p>
+        </div>
+      </div>
+
+      <div class="portal-nav-group">
+        <div class="nav-label">Navigasi Halaman</div>
+        <a class="portal-tab" href="index.html">🏠 Home</a>
+        <a class="portal-tab" href="about.html">1. About Us</a>
+        <a class="portal-tab" href="learning.html">2. Learning</a>
+        <a class="portal-tab active" href="tryon.html">3. Try On</a>
+      </div>
+
+      <div id="calcMenuWrapper" class="portal-nav-group">
+        <div class="nav-label">Mode Perhitungan</div>
+        <nav class="menu-list" id="menuList">
+          <button class="menu-btn active" data-mode="ekspresi">1. Operasi &amp; Ekspresi Multi-Matriks</button>
+          <button class="menu-btn" data-mode="transpose">2. Transpose Matriks (A^T)</button>
+          <button class="menu-btn" data-mode="obe">3. Aturan OBE (RREF)</button>
+          <button class="menu-btn" data-mode="spl">4. Resolusi SPL (Ax = b)</button>
+          <button class="menu-btn" data-mode="invers">5. Matriks Invers (Metode OBE)</button>
+          <button class="menu-btn" data-mode="cramer">6. Aturan Cramer (SPL)</button>
+          <button class="menu-btn" data-mode="norma">7. Norma Vektor</button>
+          <button class="menu-btn" data-mode="titik">8. Jangkauan Titik</button>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="tryonView" class="view-section">
+        <header class="topbar">
+          <div>
+            <h2 id="modeTitle">1. Operasi &amp; Ekspresi Multi-Matriks</h2>
+            <p id="modeDesc">Atur ordo tiap matriks (A, B, C, ...) secara bebas dan hitung ekspresi seperti CA, (B^T × A^T) - (A^T × B), atau (CB)^T.</p>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-secondary" id="btnContoh">Isi Contoh Soal</button>
+            <button type="button" class="btn btn-ghost" id="btnReset">Reset</button>
+          </div>
+        </header>
+
+        <section class="card input-card">
+          <div id="dynamicControls" class="controls-bar"></div>
+          <div id="inputWorkspace" class="workspace"></div>
+
+          <div class="submit-row">
+            <button type="button" class="btn btn-primary" id="btnHitung">
+              Hitung &amp; Tampilkan Proses
+            </button>
+          </div>
+        </section>
+
+        <section class="card output-card">
+          <h3>Proses &amp; Hasil Perhitungan</h3>
+          <div id="outputContainer" class="output-area">
+            <p class="placeholder-text">
+              Tentukan ordo matriks dan masukkan angkanya, lalu klik <strong>Hitung &amp; Tampilkan Proses</strong>.
+            </p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
