@@ -1039,3 +1039,208 @@ if (page === "about") {
 }
 
 initMathBackgroundAnimation();
+
+function initSmoothNavigation() {
+  // Animasi masuk saat halaman dimuat
+  document.body.classList.add("page-entering");
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.body.classList.remove("page-entering");
+      document.body.classList.add("page-entered");
+    });
+  });
+
+  // Reset status jika halaman dibuka kembali dari bfcache browser (tombol Back/Forward)
+  window.addEventListener("pageshow", () => {
+    document.body.classList.remove("page-leaving", "page-entering");
+    document.body.classList.add("page-entered");
+  });
+
+  // Transisi smooth saat klik link ke halaman lain (termasuk Home / index.html)
+  document.querySelectorAll("a[href]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const href = link.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("http") ||
+        href.startsWith("mailto:") ||
+        link.target === "_blank" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      document.body.classList.remove("page-entered");
+      document.body.classList.add("page-leaving");
+
+      setTimeout(() => {
+        window.location.href = href;
+      }, 220);
+    });
+  });
+}
+
+function initCollapsibleSidebar() {
+  const sidebar = document.querySelector(".sidebar");
+  if (!sidebar) return;
+
+  const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
+
+  let backdrop = document.querySelector(".sidebar-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.className = "sidebar-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+    document.body.appendChild(backdrop);
+  }
+
+  let swipeZone = document.querySelector(".sidebar-swipe-zone");
+  if (!swipeZone) {
+    swipeZone = document.createElement("div");
+    swipeZone.className = "sidebar-swipe-zone";
+    swipeZone.setAttribute("aria-hidden", "true");
+    document.body.appendChild(swipeZone);
+  }
+
+  const toggleBtn = document.getElementById("btnToggleSidebar");
+
+  function setSidebarState(open) {
+    if (isMobile()) {
+      document.body.classList.toggle("sidebar-drawer-open", open);
+      document.body.classList.remove("sidebar-collapsed");
+    } else {
+      document.body.classList.toggle("sidebar-collapsed", !open);
+      document.body.classList.remove("sidebar-drawer-open");
+    }
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", String(open));
+    }
+    // Picu reflow ringan agar grid kartu/tabel ikut menyesuaikan posisi dengan mulus
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize-layout"));
+    });
+  }
+
+  function isSidebarOpen() {
+    if (isMobile()) {
+      return document.body.classList.contains("sidebar-drawer-open");
+    }
+    return !document.body.classList.contains("sidebar-collapsed");
+  }
+
+  setSidebarState(!isMobile());
+
+  toggleBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setSidebarState(!isSidebarOpen());
+  });
+
+  backdrop.addEventListener("click", () => {
+    setSidebarState(false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isSidebarOpen()) {
+      setSidebarState(false);
+    }
+  });
+
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+  let fromEdge = false;
+
+  function onPointerDown(x, y, edge) {
+    startX = x;
+    startY = y;
+    tracking = true;
+    fromEdge = edge;
+  }
+
+  function onPointerMove(x, y) {
+    if (!tracking) return;
+    const dx = x - startX;
+    const dy = y - startY;
+    if (Math.abs(dy) > Math.abs(dx) * 1.2) return;
+
+    if (!isSidebarOpen() && (fromEdge || startX <= 36) && dx > 55) {
+      setSidebarState(true);
+      tracking = false;
+    } else if (isSidebarOpen() && dx < -55) {
+      setSidebarState(false);
+      tracking = false;
+    }
+  }
+
+  function onPointerUp() {
+    tracking = false;
+    fromEdge = false;
+  }
+
+  swipeZone.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    if (t) onPointerDown(t.clientX, t.clientY, true);
+  }, { passive: true });
+
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches[0];
+    if (t) onPointerDown(t.clientX, t.clientY, t.clientX <= 36);
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (e) => {
+    const t = e.touches[0];
+    if (t) onPointerMove(t.clientX, t.clientY);
+  }, { passive: true });
+
+  document.addEventListener("touchend", onPointerUp);
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button === 0) {
+      onPointerDown(e.clientX, e.clientY, e.clientX <= 24);
+    }
+  });
+
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" && tracking) {
+      onPointerMove(e.clientX, e.clientY);
+    }
+  });
+
+  document.addEventListener("pointerup", onPointerUp);
+
+  window.addEventListener("resize", () => {
+    setSidebarState(!isMobile());
+  });
+}
+
+  function ensureSidebarToggleButton() {
+    if (document.getElementById("btnToggleSidebar")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "btnToggleSidebar";
+    btn.className = "btn btn-ghost sidebar-toggle-btn";
+    btn.setAttribute("aria-label", "Buka atau tutup navigasi");
+    btn.setAttribute("aria-expanded", "true");
+    btn.innerHTML = "☰ Menu";
+
+    const topbar = document.querySelector(".topbar");
+    if (topbar) {
+      topbar.insertBefore(btn, topbar.firstChild);
+    } else {
+      btn.style.position = "fixed";
+      btn.style.top = "16px";
+      btn.style.left = "16px";
+      btn.style.zIndex = "45";
+      document.body.appendChild(btn);
+    }
+  }
+
+initSmoothNavigation();
+initCollapsibleSidebar();
+
